@@ -27,3 +27,7 @@ Features include responsive layouts, program tabs, FAQs, a local consultation pl
 Keep the three website files together and open index.html in a browser. Clipboard access requires HTTPS or localhost.
 
 Created and revised with assistance from Codex as a portfolio project. The landscape image was inherited from the existing website, where it is credited to Unsplash; its individual source is not recorded here. No separate reuse permission is granted for the logo or images.
+
+## 콘텐츠 관리자
+
+대표 운영자와 배포 담당자는 [CMS 운영 가이드](docs/cms-setup.md)를 참고하세요. Cloudflare Pages 빌드는 `npm ci && npm run build`이며, 배포 폴더는 `dist`, 관리자 경로는 `/admin/`입니다.

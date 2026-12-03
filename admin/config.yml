@@ -1,0 +1,91 @@
+backend:
+  name: github
+  repo: Hye-Park-1166465/education-agency-website
+  branch: __CMS_BRANCH__
+  base_url: __CMS_ORIGIN__
+  auth_endpoint: api/cms/auth
+  auth_scope: public_repo
+
+local_backend: __CMS_LOCAL__
+locale: ko
+media_folder: uploads
+public_folder: /uploads
+site_url: __CMS_ORIGIN__
+display_url: __CMS_ORIGIN__
+show_preview_links: false
+
+slug:
+  encoding: ascii
+
+collections:
+  - name: homepage
+    label: 홈페이지
+    editor:
+      preview: false
+    files:
+      - name: hero
+        label: 첫 화면 및 외부 채널
+        file: content/homepage.json
+        fields:
+          - {name: eyebrow, label: 상단 문구, widget: string}
+          - {name: title, label: 제목 첫 줄, widget: string}
+          - {name: emphasis, label: 제목 둘째 줄, widget: string}
+          - {name: descriptionFirst, label: 소개 첫 줄, widget: string}
+          - {name: descriptionSecond, label: 소개 둘째 줄, widget: string}
+          - {name: heroImage, label: 첫 화면 사진, widget: image, choose_url: false}
+          - {name: heroAlt, label: 사진 대체 텍스트, widget: string}
+          - {name: brunch, label: 브런치 채널 URL, widget: string, required: false}
+          - {name: naver, label: 네이버 블로그 URL, widget: string, required: false}
+          - {name: youtube, label: 유튜브 채널 URL, widget: string}
+  - name: categories
+    label: 카테고리
+    folder: content/categories
+    extension: json
+    format: json
+    create: true
+    slug: "{{slug}}"
+    identifier_field: slug
+    summary: "{{title}} ({{slug}})"
+    editor:
+      preview: false
+    fields:
+      - {name: title, label: 카테고리 이름, widget: string}
+      - name: slug
+        label: 카테고리 ID
+        widget: string
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '영문 소문자, 숫자, 하이픈을 사용하세요.']
+  - name: posts
+    label: 게시글
+    folder: content/posts
+    extension: json
+    format: json
+    create: true
+    slug: "{{slug}}"
+    identifier_field: slug
+    summary: "{{title}}"
+    editor:
+      preview: false
+    fields:
+      - {name: title, label: 제목, widget: string}
+      - name: slug
+        label: 게시글 URL ID
+        widget: string
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '영문 소문자, 숫자, 하이픈을 사용하세요.']
+      - {name: date, label: 게시 날짜, widget: datetime, time_format: false, format: 'YYYY-MM-DD'}
+      - name: category
+        label: 카테고리
+        widget: relation
+        collection: categories
+        search_fields: [title, slug]
+        display_fields: [title]
+        value_field: '{{slug}}'
+        required: false
+      - {name: image, label: 대표 사진, widget: image, choose_url: false, required: false}
+      - {name: imageAlt, label: 사진 대체 텍스트, widget: string, required: false}
+      - {name: body, label: 본문, widget: text, hint: '공개할 글을 입력하세요. 실제 고객의 정보나 사진은 올리지 마세요.'}
+      - name: source
+        label: 외부 콘텐츠 서비스
+        widget: select
+        options: [{label: 브런치, value: brunch}, {label: 네이버 블로그, value: naver}, {label: 유튜브, value: youtube}]
+        required: false
+      - {name: sourceUrl, label: 외부 콘텐츠 URL, widget: string, required: false}
