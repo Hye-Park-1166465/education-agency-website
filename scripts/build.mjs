@@ -87,7 +87,7 @@ function boardPage(title, description, body) {
 <title>${escape(title)} | 조이앤케어링</title><meta name="description" content="${escape(description)}">
 ${styles}${boardStyles}${boardScript}</head>
 <body><div class="wrap"><header><a class="logo" href="/"><b>조이앤케어링</b></a>
-<nav aria-label="주 메뉴"><a class="board-nav" href="/posts/">조이의 콘텐츠</a></nav></header></div>
+<nav aria-label="주 메뉴"><a class="board-nav" href="/posts/">조이 스토리</a></nav></header></div>
 <main class="board">${body}</main></body></html>`;
 }
 
@@ -107,9 +107,12 @@ function youtubeVideoId(post) {
   }
 }
 
+const storyHeading = '유학은 학교를 고르는 일에서 끝나지 않습니다';
+const storyIntro = '어떤 환경에서 배우고, 어떻게 살아가고 싶은지. 조이 스토리는 유학을 준비하는 사람들의 경험과 선택을 통해 그 질문을 함께 살펴봅니다.';
 const homepage = template
   .replace('<!-- cms:board-styles -->', boardStyles)
-  .replace('<!-- cms:board-nav -->', '<a class="board-nav" href="/posts/">조이의 콘텐츠</a>')
+  .replace('<!-- cms:story-hero -->', '<a class="hero-link story-hero-link" href="/posts/">조이 스토리 읽기 ↗</a>')
+  .replace('<!-- cms:board-nav -->', '<a class="board-nav" href="/posts/">조이 스토리</a>')
   .replace(/<!-- cms:hero -->.*?<!-- \/cms:hero -->/, () =>
     `<img src="${imagePath(home.heroImage) || '/new-zealand.jpg'}" alt="${escape(home.heroAlt)}" fetchpriority="high">`)
   .replace(/<!-- cms:hero-text -->.*?<!-- \/cms:hero-text -->/, () =>
@@ -122,15 +125,18 @@ const homepage = template
     return link ? `<p>${link}</p>` : '';
   }).join(''))
   .replace('<!-- cms:posts -->', () =>
-    `<section class="section" id="news"><div class="section-head"><h2>조이앤케어링 소식</h2>
-      <a class="text-button" href="/posts/">전체 글 보기 ↗</a></div>
+    `<section class="wrap section story-home" id="news" aria-labelledby="story-title">
+      <div class="story-home-intro"><h2 id="story-title">조이 스토리</h2><h3>${storyHeading}</h3>
+        <p>${storyIntro}</p><a class="button" href="/posts/">조이 스토리 전체 보기 ↗</a></div>
       ${posts.length ? `<ul class="board-list">${posts.slice(0, 3).map((post) =>
         `<li><a href="${postUrl(post)}"><strong>${escape(post.title)}</strong><span class="board-meta">${postMeta(post)}</span></a></li>`).join('')}</ul>` : ''}
     </section>`);
 
 const boardDescription = '조이앤케어링의 유학 이야기와 브런치 글, 유튜브 영상을 찾아보세요.';
-const board = boardPage('조이의 콘텐츠', boardDescription, `<h1>조이의 콘텐츠</h1>
-<p>${boardDescription}</p><div class="board-channels">${channelLinks}</div>
+const board = boardPage('조이 스토리', boardDescription, `<h1>조이 스토리</h1>
+<div class="story-masthead"><h2>${storyHeading}</h2><p>${storyIntro}</p>
+<div class="board-channels">${channelLinks}</div></div>
+<section class="story-archive" aria-labelledby="story-archive-title"><h2 id="story-archive-title">글과 영상</h2>
 <div class="board-filters" id="post-filters" hidden>
   <label for="post-search">게시글 검색<input id="post-search" type="search" placeholder="제목이나 본문 검색"></label>
   <label for="post-topic">주제<select id="post-topic"><option value="">모든 주제</option>
@@ -141,7 +147,7 @@ const board = boardPage('조이의 콘텐츠', boardDescription, `<h1>조이의 
 <ul class="board-list">${posts.map((post) => `<li data-post data-topic="${categories.has(post.category) ? escape(post.category) : ''}"
    data-search="${escape([post.title, categories.get(post.category), post.body].join(' '))}">
    <a href="${postUrl(post)}"><strong>${escape(post.title)}</strong><span class="board-meta">${postMeta(post)}</span>
-   <p>${escape(String(post.body ?? '').trim().slice(0, 140))}</p></a></li>`).join('')}</ul>`);
+   <p>${escape(String(post.body ?? '').trim().slice(0, 140))}</p></a></li>`).join('')}</ul></section>`);
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/admin', { recursive: true });
