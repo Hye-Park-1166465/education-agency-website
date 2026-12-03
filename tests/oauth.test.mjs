@@ -51,10 +51,12 @@ test('OAuth callback only releases a token to an allowed GitHub user with reposi
   let userId = 999;
   let push = false;
   let scope = 'public_repo';
+  let tokenError;
   const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url === 'https://github.com/login/oauth/access_token') {
-      assert.equal(options.body.get('client_secret'), env.GITHUB_CLIENT_SECRET);
-      return Response.json({ access_token: 'mock-token', scope });
+      assert.equal(new URLSearchParams(options.body).get('client_secret'), env.GITHUB_CLIENT_SECRET);
+      assert.equal(options.headers['Content-Type'], 'application/x-www-form-urlencoded');
+      return Response.json(tokenError ? { error: tokenError } : { access_token: 'mock-token', scope });
     }
     assert.equal(options.headers.Authorization, 'Bearer mock-token');
     if (url.endsWith('/user')) return Response.json({ id: userId });
@@ -78,4 +80,7 @@ test('OAuth callback only releases a token to an allowed GitHub user with reposi
   scope = 'read:user';
   response = await finish(redirect, state);
   assert.doesNotMatch(await response.text(), /mock-token/);
+  tokenError = 'incorrect_client_credentials';
+  response = await finish(redirect, state);
+  assert.match(await response.text(), /Client Secret이 일치하지 않습니다/);
 });
