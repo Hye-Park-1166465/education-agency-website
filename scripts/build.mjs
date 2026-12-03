@@ -74,7 +74,42 @@ const template = await read('index.html');
 const styles = template.match(/<style>[\s\S]*?<\/style>/)[0];
 const youtube = channelLink('youtube', home.youtube, '유튜브 채널 둘러보기');
 const footerYoutube = channelLink('youtube', home.youtube, '유튜브 채널', '');
+const postUrl = (post) => `/posts/${post.id}/`;
+const postMeta = (post) => [category(post), date(post)].filter(Boolean).join(' · ');
+const channelLinks = Object.entries(channels).map(([service, { label }]) =>
+  channelLink(service, home[service], label)).join('');
+const boardStyles = '<link rel="stylesheet" href="/assets/board.css">';
+const boardScript = '<script src="/assets/board.js" defer></script>';
+
+function boardPage(title, description, body) {
+  return `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escape(title)} | 조이앤케어링</title><meta name="description" content="${escape(description)}">
+${styles}${boardStyles}${boardScript}</head>
+<body><div class="wrap"><header><a class="logo" href="/"><b>조이앤케어링</b></a>
+<nav aria-label="주 메뉴"><a class="board-nav" href="/posts/">조이의 콘텐츠</a></nav></header></div>
+<main class="board">${body}</main></body></html>`;
+}
+
+function youtubeVideoId(post) {
+  if (post.source !== 'youtube' || !post.sourceUrl) return '';
+  try {
+    const url = new URL(post.sourceUrl);
+    if (url.protocol !== 'https:' || !channels.youtube.hosts.includes(url.hostname) ||
+        url.username || url.password || url.port) return '';
+    const parts = url.pathname.split('/').filter(Boolean);
+    const id = url.hostname === 'youtu.be' ? parts[0] :
+      url.pathname === '/watch' ? url.searchParams.get('v') :
+        ['shorts', 'live', 'embed'].includes(parts[0]) ? parts[1] : '';
+    return /^[a-zA-Z0-9_-]{11}$/.test(id ?? '') ? id : '';
+  } catch {
+    return '';
+  }
+}
+
 const homepage = template
+  .replace('<!-- cms:board-styles -->', boardStyles)
+  .replace('<!-- cms:board-nav -->', '<a class="board-nav" href="/posts/">조이의 콘텐츠</a>')
   .replace(/<!-- cms:hero -->.*?<!-- \/cms:hero -->/, () =>
     `<img src="${imagePath(home.heroImage) || '/new-zealand.jpg'}" alt="${escape(home.heroAlt)}" fetchpriority="high">`)
   .replace(/<!-- cms:hero-text -->.*?<!-- \/cms:hero-text -->/, () =>
@@ -86,19 +121,39 @@ const homepage = template
     const link = channelLink(service, home[service], channels[service].label);
     return link ? `<p>${link}</p>` : '';
   }).join(''))
-  .replace('<!-- cms:posts -->', () => posts.length ?
-    `<section class="section" id="news"><div class="section-head"><h2>조이앤케어링 소식</h2></div>
-      <ul class="steps">${posts.map((post) => `<li style="display:block"><h3><a class="text-button" href="/posts/${post.id}/">${escape(post.title)} ↗</a></h3><p>${[category(post), date(post)].filter(Boolean).join(' · ')}</p></li>`).join('')}</ul>
-    </section>` : '');
+  .replace('<!-- cms:posts -->', () =>
+    `<section class="section" id="news"><div class="section-head"><h2>조이앤케어링 소식</h2>
+      <a class="text-button" href="/posts/">전체 글 보기 ↗</a></div>
+      ${posts.length ? `<ul class="board-list">${posts.slice(0, 3).map((post) =>
+        `<li><a href="${postUrl(post)}"><strong>${escape(post.title)}</strong><span class="board-meta">${postMeta(post)}</span></a></li>`).join('')}</ul>` : ''}
+    </section>`);
+
+const boardDescription = '조이앤케어링의 유학 이야기와 브런치 글, 유튜브 영상을 찾아보세요.';
+const board = boardPage('조이의 콘텐츠', boardDescription, `<h1>조이의 콘텐츠</h1>
+<p>${boardDescription}</p><div class="board-channels">${channelLinks}</div>
+<div class="board-filters" id="post-filters" hidden>
+  <label for="post-search">게시글 검색<input id="post-search" type="search" placeholder="제목이나 본문 검색"></label>
+  <label for="post-topic">주제<select id="post-topic"><option value="">모든 주제</option>
+    ${[...categories].map(([id, title]) => `<option value="${escape(id)}">${escape(title)}</option>`).join('')}
+  </select></label>
+</div>
+<p id="post-status" class="board-meta" role="status">${posts.length ? `게시글 ${posts.length}개` : '아직 게시글이 없습니다.'}</p>
+<ul class="board-list">${posts.map((post) => `<li data-post data-topic="${categories.has(post.category) ? escape(post.category) : ''}"
+   data-search="${escape([post.title, categories.get(post.category), post.body].join(' '))}">
+   <a href="${postUrl(post)}"><strong>${escape(post.title)}</strong><span class="board-meta">${postMeta(post)}</span>
+   <p>${escape(String(post.body ?? '').trim().slice(0, 140))}</p></a></li>`).join('')}</ul>`);
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/admin', { recursive: true });
 await mkdir('dist/uploads', { recursive: true });
+await mkdir('dist/posts', { recursive: true });
 await cp('node_modules/decap-cms/dist', 'dist/admin/vendor', {
   recursive: true, filter: (file) => !file.endsWith('.map') && !/(^|\.)cms\.js(\.|$)/.test(file.split('/').at(-1)),
 });
 await Promise.all([
   writeFile('dist/index.html', homepage),
+  writeFile('dist/posts/index.html', board),
+  cp('assets', 'dist/assets', { recursive: true }),
   cp('new-zealand.jpg', 'dist/new-zealand.jpg'),
   cp('joy-logo-source.png', 'dist/joy-logo-source.png'),
   cp('admin/index.html', 'dist/admin/index.html'),
@@ -118,13 +173,13 @@ for (const post of posts) {
   const photo = imagePath(post.image);
   const source = Object.hasOwn(channels, post.source) ?
     channelLink(post.source, post.sourceUrl, `${channels[post.source].label}에서 보기`) : '';
-  await writeFile(`${folder}/index.html`, `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escape(post.title)} | 조이앤케어링</title>${styles}</head>
-<body><div class="wrap"><header><a class="logo" href="/"><b>조이앤케어링</b></a></header>
-<main><article class="section"><a class="text-button" href="/#news">← 소식 목록</a>
-<h1>${escape(post.title)}</h1><p class="sub">${[category(post), date(post)].filter(Boolean).join(' · ')}</p>
-${photo ? `<img src="${photo}" alt="${escape(post.imageAlt)}" style="display:block;max-width:100%;height:auto">` : ''}
-<p style="white-space:pre-wrap;line-height:1.95">${escape(post.body)}</p>
-${source}</article></main></div></body></html>`);
+  const videoId = youtubeVideoId(post);
+  const description = String(post.body ?? '').trim().slice(0, 150) || boardDescription;
+  await writeFile(`${folder}/index.html`, boardPage(post.title, description, `<article>
+<a class="text-button" href="/posts/">← 전체 글 보기</a>
+<h1>${escape(post.title)}</h1><p class="board-meta">${postMeta(post)}</p>
+${photo ? `<img class="board-photo" src="${photo}" alt="${escape(post.imageAlt)}">` : ''}
+<p class="board-body">${escape(post.body)}</p>
+${videoId ? `<div class="board-video"><button class="button" data-video-id="${videoId}" hidden>유튜브 영상 재생</button></div>` : ''}
+${source}</article>`));
 }
