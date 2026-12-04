@@ -19,6 +19,7 @@ const imageTypes = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 const channels = {
   brunch: { label: '브런치', hosts: ['brunch.co.kr'] },
   naver: { label: '네이버 블로그', hosts: ['blog.naver.com', 'm.blog.naver.com', 'naver.me'] },
+  instagram: { label: '인스타그램', hosts: ['instagram.com', 'www.instagram.com'] },
   youtube: { label: '유튜브', hosts: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'] },
 };
 
@@ -119,7 +120,7 @@ const homepage = template
   .replace(/<a class="text-button" href="https:\/\/www\.youtube\.com\/@joykims4406".*?<\/a>/,
     () => youtube)
   .replace(/<a href="https:\/\/www\.youtube\.com\/@joykims4406".*?<\/a>/, () => footerYoutube)
-  .replace('<!-- cms:channels -->', () => ['brunch', 'naver'].map((service) => {
+  .replace('<!-- cms:channels -->', () => ['brunch', 'naver', 'instagram'].map((service) => {
     const link = channelLink(service, home[service], channels[service].label);
     return link ? `<p>${link}</p>` : '';
   }).join(''))

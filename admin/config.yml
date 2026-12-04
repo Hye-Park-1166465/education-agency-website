@@ -36,6 +36,7 @@ collections:
           - {name: heroAlt, label: 사진 대체 텍스트, widget: string}
           - {name: brunch, label: 브런치 채널 URL, widget: string, required: false}
           - {name: naver, label: 네이버 블로그 URL, widget: string, required: false}
+          - {name: instagram, label: 인스타그램 프로필 URL, widget: string, required: false}
           - {name: youtube, label: 유튜브 채널 URL, widget: string}
   - name: categories
     label: 카테고리
@@ -86,6 +87,6 @@ collections:
       - name: source
         label: 외부 콘텐츠 서비스
         widget: select
-        options: [{label: 브런치, value: brunch}, {label: 네이버 블로그, value: naver}, {label: 유튜브, value: youtube}]
+        options: [{label: 브런치, value: brunch}, {label: 네이버 블로그, value: naver}, {label: 유튜브, value: youtube}, {label: 인스타그램, value: instagram}]
         required: false
       - {name: sourceUrl, label: 외부 콘텐츠 URL, widget: string, required: false}
