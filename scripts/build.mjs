@@ -79,6 +79,7 @@ const postUrl = (post) => `/posts/${post.id}/`;
 const postMeta = (post) => [category(post), date(post)].filter(Boolean).join(' · ');
 const channelLinks = Object.entries(channels).map(([service, { label }]) =>
   channelLink(service, home[service], label)).join('');
+const analytics = '<script src="/assets/analytics.js" defer></script>';
 const boardStyles = '<link rel="stylesheet" href="/assets/board.css">';
 const boardScript = '<script src="/assets/board.js" defer></script>';
 
@@ -86,7 +87,7 @@ function boardPage(title, description, body) {
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)} | 조이앤케어링</title><meta name="description" content="${escape(description)}">
-${styles}${boardStyles}${boardScript}</head>
+${styles}${boardStyles}${boardScript}${analytics}</head>
 <body><div class="wrap"><header><a class="logo" href="/"><b>조이앤케어링</b></a>
 <nav aria-label="주 메뉴"><a class="board-nav" href="/posts/">조이 스토리</a></nav></header></div>
 <main class="board">${body}</main></body></html>`;
@@ -110,6 +111,7 @@ function youtubeVideoId(post) {
 
 const storyIntro = '어떤 환경에서 배우고, 어떻게 살아가고 싶은지. 조이 스토리는 유학을 준비하는 사람들의 경험과 선택을 통해 그 질문을 함께 살펴봅니다.';
 const homepage = template
+  .replace('</head>', analytics + '</head>')
   .replace('<!-- cms:board-styles -->', boardStyles)
   .replace('<!-- cms:story-hero -->', '<a class="hero-link story-hero-link" href="/posts/">조이 스토리 읽기 ↗</a>')
   .replace('<!-- cms:board-nav -->', '<a class="board-nav" href="/posts/">조이 스토리</a>')
