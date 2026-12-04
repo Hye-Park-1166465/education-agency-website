@@ -107,7 +107,6 @@ function youtubeVideoId(post) {
   }
 }
 
-const storyHeading = '유학은 학교를 고르는 일에서 끝나지 않습니다';
 const storyIntro = '어떤 환경에서 배우고, 어떻게 살아가고 싶은지. 조이 스토리는 유학을 준비하는 사람들의 경험과 선택을 통해 그 질문을 함께 살펴봅니다.';
 const homepage = template
   .replace('<!-- cms:board-styles -->', boardStyles)
@@ -126,7 +125,7 @@ const homepage = template
   }).join(''))
   .replace('<!-- cms:posts -->', () =>
     `<section class="wrap section story-home" id="news" aria-labelledby="story-title">
-      <div class="story-home-intro"><h2 id="story-title">조이 스토리</h2><h3>${storyHeading}</h3>
+      <div class="story-home-intro"><h2 id="story-title">조이 스토리</h2>
         <p>${storyIntro}</p><a class="button" href="/posts/">조이 스토리 전체 보기 ↗</a></div>
       ${posts.length ? `<ul class="board-list">${posts.slice(0, 3).map((post) =>
         `<li><a href="${postUrl(post)}"><strong>${escape(post.title)}</strong><span class="board-meta">${postMeta(post)}</span></a></li>`).join('')}</ul>` : ''}
@@ -134,7 +133,7 @@ const homepage = template
 
 const boardDescription = '조이앤케어링의 유학 이야기와 브런치 글, 유튜브 영상을 찾아보세요.';
 const board = boardPage('조이 스토리', boardDescription, `<h1>조이 스토리</h1>
-<div class="story-masthead"><h2>${storyHeading}</h2><p>${storyIntro}</p>
+<div class="story-masthead"><p>${storyIntro}</p>
 <div class="board-channels">${channelLinks}</div></div>
 <section class="story-archive" aria-labelledby="story-archive-title"><h2 id="story-archive-title">글과 영상</h2>
 <div class="board-filters" id="post-filters" hidden>

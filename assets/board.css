@@ -31,12 +31,6 @@ nav .board-nav { font-weight: 700; }
   gap: clamp(24px, 6vw, 96px);
   background: #edf1e9;
 }
-.story-home-intro h3, .story-masthead h2 {
-  margin: 0 0 12px;
-  font-size: clamp(25px, 4vw, 42px);
-  line-height: 1.35;
-  letter-spacing: -.05em;
-}
 .story-home-intro h2 { font-size: 18px; margin: 0 0 14px; }
 .story-home-intro p, .story-masthead p { max-width: 55ch; line-height: 1.85; }
 .story-home-intro .button { margin-top: 12px; }
